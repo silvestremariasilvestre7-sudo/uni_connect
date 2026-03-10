@@ -1,0 +1,592 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  CalendarDays,
+  HeartHandshake,
+  Users,
+  MessageCircle,
+  MapPin,
+  Sparkles,
+  Search,
+  Bell,
+  Shield,
+  BookOpen,
+  Coffee,
+  Music,
+  Dumbbell,
+  Globe,
+  Home,
+  Briefcase,
+  Phone,
+  Star,
+  Plus,
+  CheckCircle2,
+  Clock3,
+  GraduationCap,
+} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+
+const interests = [
+  { name: "Café", icon: Coffee },
+  { name: "Música", icon: Music },
+  { name: "Desporto", icon: Dumbbell },
+  { name: "Idiomas", icon: Globe },
+  { name: "Estudo", icon: BookOpen },
+  { name: "Voluntariado", icon: HeartHandshake },
+];
+
+const users = [
+  {
+    name: "Inês",
+    course: "Psicologia",
+    city: "Coimbra",
+    tags: ["Música", "Café", "Idiomas"],
+    bio: "Adoro conhecer pessoas novas e organizar planos calmos ao fim da tarde.",
+    compatibility: 96,
+  },
+  {
+    name: "Tiago",
+    course: "Engenharia Informática",
+    city: "Aveiro",
+    tags: ["Estudo", "Desporto", "Gaming"],
+    bio: "Procuro grupo para estudar e também para jogar futebol ao fim de semana.",
+    compatibility: 89,
+  },
+  {
+    name: "Maya",
+    course: "Relações Internacionais",
+    city: "Porto",
+    tags: ["Idiomas", "Voluntariado", "Café"],
+    bio: "Sou estudante deslocada e gosto de eventos multiculturais e conversas sem pressão.",
+    compatibility: 93,
+  },
+];
+
+const events = [
+  {
+    title: "Café de Boas-Vindas",
+    date: "Quarta, 18:30",
+    place: "Associação Académica",
+    type: "Social",
+    spots: 12,
+  },
+  {
+    title: "Grupo de Estudo Aberto",
+    date: "Quinta, 17:00",
+    place: "Biblioteca Central",
+    type: "Académico",
+    spots: 8,
+  },
+  {
+    title: "Passeio pela Cidade",
+    date: "Sábado, 11:00",
+    place: "Praça Central",
+    type: "Exploração",
+    spots: 20,
+  },
+];
+
+const supportCards = [
+  {
+    title: "Apoio emocional",
+    desc: "Espaço para pedir ajuda, conversar com colegas mentores ou encontrar serviços da universidade.",
+    icon: HeartHandshake,
+  },
+  {
+    title: "Ajuda prática",
+    desc: "Dúvidas sobre alojamento, transportes, cantina, bolsas, documentos e vida diária.",
+    icon: Home,
+  },
+  {
+    title: "Apoio académico",
+    desc: "Mentorias, grupos de estudo, troca de apontamentos e dicas para adaptação ao curso.",
+    icon: GraduationCap,
+  },
+];
+
+const quickResources = [
+  { label: "Serviços de psicologia", icon: Shield },
+  { label: "Bolsas e apoio social", icon: Briefcase },
+  { label: "Residências e alojamento", icon: Home },
+  { label: "Contactos de emergência", icon: Phone },
+];
+
+const conversations = [
+  {
+    name: "Grupo Novos no Campus",
+    last: "Hoje vamos ao evento das 18:30?",
+    unread: 4,
+  },
+  {
+    name: "Mentoria Psicologia",
+    last: "Partilhei um guia para adaptação ao 1.º semestre.",
+    unread: 1,
+  },
+  {
+    name: "Café & Conversa",
+    last: "Alguém quer combinar um lanche amanhã?",
+    unread: 0,
+  },
+];
+
+function SectionTitle({ icon: Icon, title, subtitle }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="rounded-2xl bg-black/5 p-3">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+export default function StudentBridgeApp() {
+  const [search, setSearch] = useState("");
+  const [activeInterest, setActiveInterest] = useState("Todos");
+
+  const filteredUsers = useMemo(() => {
+    return users.filter((user) => {
+      const matchesSearch =
+        user.name.toLowerCase().includes(search.toLowerCase()) ||
+        user.course.toLowerCase().includes(search.toLowerCase()) ||
+        user.tags.some((tag) => tag.toLowerCase().includes(search.toLowerCase()));
+
+      const matchesInterest = activeInterest === "Todos" || user.tags.includes(activeInterest);
+      return matchesSearch && matchesInterest;
+    });
+  }, [search, activeInterest]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-slate-50 text-slate-900">
+      <div className="mx-auto max-w-7xl p-4 md:p-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-6"
+        >
+          <Card className="overflow-hidden rounded-[2rem] border-0 shadow-xl">
+            <div className="grid gap-6 bg-white p-6 md:grid-cols-[1.4fr_0.8fr] md:p-8">
+              <div className="space-y-5">
+                <Badge className="rounded-full px-3 py-1 text-sm">Ligação entre estudantes</Badge>
+                <div className="space-y-3">
+                  <h1 className="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">
+                    Uma aplicação para reduzir o isolamento de estudantes deslocados.
+                  </h1>
+                  <p className="max-w-2xl text-base text-muted-foreground md:text-lg">
+                    Junta pessoas com interesses comuns, cria conversas seguras, promove eventos locais e oferece apoio emocional, académico e prático num só lugar.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <Button className="rounded-2xl px-5 py-6 text-base">
+                    <Plus className="mr-2 h-4 w-4" /> Criar perfil
+                  </Button>
+                  <Button variant="outline" className="rounded-2xl px-5 py-6 text-base">
+                    <CalendarDays className="mr-2 h-4 w-4" /> Explorar eventos
+                  </Button>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    { label: "Estudantes ligados", value: "1.240+" },
+                    { label: "Eventos este mês", value: "38" },
+                    { label: "Mentores ativos", value: "74" },
+                  ].map((item) => (
+                    <Card key={item.label} className="rounded-2xl shadow-sm">
+                      <CardContent className="p-4">
+                        <p className="text-2xl font-semibold">{item.value}</p>
+                        <p className="text-sm text-muted-foreground">{item.label}</p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-4">
+                <Card className="rounded-[1.5rem] border-0 bg-slate-900 text-white shadow-lg">
+                  <CardContent className="space-y-4 p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-slate-300">Bem-estar da comunidade</p>
+                        <p className="text-3xl font-bold">82%</p>
+                      </div>
+                      <HeartHandshake className="h-8 w-8" />
+                    </div>
+                    <Progress value={82} />
+                    <p className="text-sm text-slate-300">
+                      Indicador interno de participação, apoio entre colegas e sensação de pertença.
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="rounded-[1.5rem] shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Bell className="h-5 w-5" /> Recomendações de hoje
+                    </CardTitle>
+                    <CardDescription>
+                      Sugestões com base nos teus interesses e disponibilidade.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {[
+                      "Entrar no grupo Café & Conversa",
+                      "Participar no passeio pela cidade",
+                      "Agendar conversa com mentor",
+                    ].map((item) => (
+                      <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span className="text-sm">{item}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+
+        <Tabs defaultValue="descobrir" className="space-y-6">
+          <TabsList className="grid h-auto grid-cols-2 gap-2 rounded-2xl bg-transparent p-0 md:grid-cols-5">
+            <TabsTrigger value="descobrir" className="rounded-2xl border bg-white py-3">Descobrir</TabsTrigger>
+            <TabsTrigger value="eventos" className="rounded-2xl border bg-white py-3">Eventos</TabsTrigger>
+            <TabsTrigger value="apoio" className="rounded-2xl border bg-white py-3">Apoio</TabsTrigger>
+            <TabsTrigger value="conversas" className="rounded-2xl border bg-white py-3">Conversas</TabsTrigger>
+            <TabsTrigger value="recursos" className="rounded-2xl border bg-white py-3">Recursos</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="descobrir" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+              <Card className="rounded-[2rem] shadow-sm">
+                <CardHeader className="space-y-4">
+                  <SectionTitle
+                    icon={Sparkles}
+                    title="Pessoas compatíveis"
+                    subtitle="Encontra estudantes com interesses, curso ou estilo social semelhante."
+                  />
+                  <div className="flex flex-col gap-3 md:flex-row">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Pesquisar por nome, curso ou interesse"
+                        className="rounded-2xl pl-9"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        variant={activeInterest === "Todos" ? "default" : "outline"}
+                        className="rounded-2xl"
+                        onClick={() => setActiveInterest("Todos")}
+                      >
+                        Todos
+                      </Button>
+                      {interests.slice(0, 4).map(({ name }) => (
+                        <Button
+                          key={name}
+                          variant={activeInterest === name ? "default" : "outline"}
+                          className="rounded-2xl"
+                          onClick={() => setActiveInterest(name)}
+                        >
+                          {name}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                  {filteredUsers.map((user) => (
+                    <motion.div
+                      key={user.name}
+                      whileHover={{ y: -2 }}
+                      className="rounded-[1.5rem] border bg-white p-4 shadow-sm"
+                    >
+                      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div className="flex items-start gap-4">
+                          <Avatar className="h-14 w-14">
+                            <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                          <div className="space-y-2">
+                            <div>
+                              <h3 className="font-semibold">{user.name}</h3>
+                              <p className="text-sm text-muted-foreground">
+                                {user.course} • {user.city}
+                              </p>
+                            </div>
+                            <p className="max-w-xl text-sm text-muted-foreground">{user.bio}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {user.tags.map((tag) => (
+                                <Badge key={tag} variant="secondary" className="rounded-full">{tag}</Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="space-y-3 md:text-right">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Compatibilidade</p>
+                            <p className="text-2xl font-bold">{user.compatibility}%</p>
+                          </div>
+                          <Button className="rounded-2xl">
+                            <MessageCircle className="mr-2 h-4 w-4" /> Iniciar conversa
+                          </Button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <div className="space-y-6">
+                <Card className="rounded-[2rem] shadow-sm">
+                  <CardHeader>
+                    <SectionTitle
+                      icon={Users}
+                      title="Interesses em destaque"
+                      subtitle="Grupos temáticos para entrar rapidamente em contacto."
+                    />
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-2 gap-3">
+                    {interests.map(({ name, icon: Icon }) => (
+                      <button
+                        key={name}
+                        onClick={() => setActiveInterest(name)}
+                        className="rounded-[1.25rem] border bg-slate-50 p-4 text-left transition hover:-translate-y-0.5 hover:bg-white"
+                      >
+                        <Icon className="mb-2 h-5 w-5" />
+                        <p className="font-medium">{name}</p>
+                        <p className="text-xs text-muted-foreground">Grupo ativo</p>
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <Card className="rounded-[2rem] shadow-sm">
+                  <CardHeader>
+                    <SectionTitle
+                      icon={Star}
+                      title="Missão semanal"
+                      subtitle="Pequenas ações que ajudam a criar pertença."
+                    />
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {[
+                      "Responder a uma mensagem nova",
+                      "Participar num evento presencial",
+                      "Ajudar outro estudante numa dúvida prática",
+                    ].map((task, index) => (
+                      <div key={task} className="flex items-center justify-between rounded-2xl border p-3">
+                        <span className="text-sm">{task}</span>
+                        <Badge className="rounded-full">+{(index + 1) * 20} pts</Badge>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="eventos" className="space-y-6">
+            <Card className="rounded-[2rem] shadow-sm">
+              <CardHeader>
+                <SectionTitle
+                  icon={CalendarDays}
+                  title="Eventos para sair da rotina"
+                  subtitle="Atividades sociais, académicas e de integração desenhadas para estudantes deslocados."
+                />
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-3">
+                {events.map((event) => (
+                  <Card key={event.title} className="rounded-[1.5rem] shadow-sm">
+                    <CardContent className="space-y-4 p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <Badge className="rounded-full">{event.type}</Badge>
+                        <Clock3 className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold">{event.title}</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">{event.date}</p>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <MapPin className="h-4 w-4" /> {event.place}
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">{event.spots} vagas</span>
+                        <Button className="rounded-2xl">Participar</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="apoio" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
+              <Card className="rounded-[2rem] shadow-sm">
+                <CardHeader>
+                  <SectionTitle
+                    icon={HeartHandshake}
+                    title="Centro de apoio"
+                    subtitle="Uma área segura para pedir ajuda sem julgamento e com encaminhamento útil."
+                  />
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-3">
+                  {supportCards.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Card key={item.title} className="rounded-[1.5rem] shadow-sm">
+                        <CardContent className="space-y-3 p-5">
+                          <div className="w-fit rounded-2xl bg-slate-100 p-3">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <h3 className="font-semibold">{item.title}</h3>
+                          <p className="text-sm text-muted-foreground">{item.desc}</p>
+                          <Button variant="outline" className="w-full rounded-2xl">Pedir apoio</Button>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+
+              <Card className="rounded-[2rem] shadow-sm">
+                <CardHeader>
+                  <SectionTitle
+                    icon={Shield}
+                    title="Segurança e bem-estar"
+                    subtitle="Funcionalidades recomendadas para tornar a experiência mais saudável."
+                  />
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {[
+                    "Denúncia rápida de assédio ou comportamento inadequado",
+                    "Modo anónimo para pedidos sensíveis",
+                    "Check-in semanal de bem-estar emocional",
+                    "Limites de contacto e controlo de privacidade",
+                    "Encaminhamento para apoio profissional da instituição",
+                  ].map((item) => (
+                    <div key={item} className="flex gap-3 rounded-2xl border p-4">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                      <p className="text-sm">{item}</p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="conversas" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+              <Card className="rounded-[2rem] shadow-sm">
+                <CardHeader>
+                  <SectionTitle
+                    icon={MessageCircle}
+                    title="Conversas e grupos"
+                    subtitle="Espaços para começar a falar sem pressão social excessiva."
+                  />
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {conversations.map((conversation) => (
+                    <div key={conversation.name} className="flex items-center justify-between rounded-[1.25rem] border p-4">
+                      <div>
+                        <p className="font-medium">{conversation.name}</p>
+                        <p className="text-sm text-muted-foreground">{conversation.last}</p>
+                      </div>
+                      {conversation.unread > 0 ? (
+                        <Badge className="rounded-full">{conversation.unread}</Badge>
+                      ) : (
+                        <Badge variant="secondary" className="rounded-full">Lido</Badge>
+                      )}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card className="rounded-[2rem] shadow-sm">
+                <CardHeader>
+                  <SectionTitle
+                    icon={Users}
+                    title="Ideias criativas para expandir a app"
+                    subtitle="Funcionalidades extra para aumentar retenção, utilidade e impacto social."
+                  />
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                  {[
+                    {
+                      title: "Mentoria por afinidade",
+                      desc: "Ligação entre novos estudantes e colegas mais experientes com percursos semelhantes.",
+                    },
+                    {
+                      title: "Mapa social do campus",
+                      desc: "Mostra locais seguros e acolhedores para estudar, socializar, comer ou descansar.",
+                    },
+                    {
+                      title: "Desafios de integração",
+                      desc: "Gamificação com pontos por participação em eventos, ajuda comunitária e novas conexões.",
+                    },
+                    {
+                      title: "Agenda personalizada",
+                      desc: "Sugestões automáticas de eventos com base em interesses, curso e nível de energia social.",
+                    },
+                    {
+                      title: "Carpool e boleias",
+                      desc: "Ajuda em deslocações para campus, eventos e regresso a casa em segurança.",
+                    },
+                    {
+                      title: "Troca de serviços entre estudantes",
+                      desc: "Explicações, ajuda com currículos, procura de quarto, equipamentos e apontamentos.",
+                    },
+                  ].map((idea) => (
+                    <div key={idea.title} className="rounded-[1.5rem] border p-5">
+                      <h3 className="font-semibold">{idea.title}</h3>
+                      <p className="mt-2 text-sm text-muted-foreground">{idea.desc}</p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="recursos" className="space-y-6">
+            <Card className="rounded-[2rem] shadow-sm">
+              <CardHeader>
+                <SectionTitle
+                  icon={BookOpen}
+                  title="Recursos essenciais"
+                  subtitle="Atalhos para o que um estudante deslocado costuma precisar nas primeiras semanas."
+                />
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-4">
+                {quickResources.map((resource) => {
+                  const Icon = resource.icon;
+                  return (
+                    <div key={resource.label} className="rounded-[1.5rem] border bg-white p-5 shadow-sm">
+                      <div className="mb-3 w-fit rounded-2xl bg-slate-100 p-3">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <h3 className="font-medium">{resource.label}</h3>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Ligações úteis, contactos, horários e respostas rápidas.
+                      </p>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
